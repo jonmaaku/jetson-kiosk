@@ -43,7 +43,7 @@ chromium-browser \
     --overscroll-history-navigation=0 \
     --check-for-update-interval=31536000 \
     --simulate-notifi-no-au='Tue, 31 Dec 2099 23:59:59 GMT' \
-    http://localhost:8000/
+    http://localhost:8000/pos.html
 
 # Check if should restart
 if [ -f "$RESTART_FLAG" ]; then

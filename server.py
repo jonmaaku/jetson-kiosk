@@ -136,6 +136,7 @@ cart_items: Dict[str, Dict] = {}  # {class_name: {name, price, category, quantit
 # Track items added this frame for beep notification
 items_added_this_frame: List[str] = []
 
+
 BASE_DIR = Path(__file__).resolve().parent
 WEB_DIR = BASE_DIR / "web"
 
@@ -285,9 +286,14 @@ def detect_gesture_sequence(frame: np.ndarray) -> Tuple[str, bool]:
             # Toggle POS mode
             pos_active = not pos_active
             
+            print("POS Active" if pos_active else "POS Inactive")
             if not pos_active:
                 # POS stopped - trigger TTS
-                speak_async(CONFIG["tts_phrase"])
+                # Calculate total amount
+                cart_summary = get_cart_summary()
+                total_amount = cart_summary.get("total_price", 0.0)
+                speak_async(f"Your total is {total_amount:.2f} pesos.")
+                
             
             return ("fist", True)
         
@@ -386,12 +392,15 @@ def add_to_cart(detection: Dict) -> bool:
     
     if class_name in cart_items:
         last_detected = cart_items[class_name].get("last_detected", 0)
+        cart_items[class_name]["last_detected"] = current_time
+
         if current_time - last_detected < CONFIG["detection_cooldown"]:
             return False  # Still in cooldown
         cart_items[class_name]["quantity"] += 1
         cart_items[class_name]["last_detected"] = current_time
     else:
         cart_items[class_name] = {
+            "detection_order": len(cart_items) + 1,
             "name": detection["name"],
             "price": detection["price"],
             "category": detection["category"],
@@ -407,8 +416,8 @@ def get_cart_summary() -> Dict:
     items = []
     total_items = 0
     total_price = 0.0
-    
-    for class_name, item in cart_items.items():
+    cart_items_sorted = dict(sorted(cart_items.items(), key=lambda x: x[1]["detection_order"], reverse=True))
+    for class_name, item in cart_items_sorted.items():
         item_total = item["price"] * item["quantity"]
         items.append({
             "name": item["name"],
@@ -515,14 +524,18 @@ def generate_frames():
             for product in products:
                 if add_to_cart(product):
                     items_added_this_frame.append(product["name"])
+                    
+
         
         # Update state
         last_product_detections = products
+        items_added_prev = last_gesture_info.get("items_added", [])
+        items_added_new = items_added_this_frame + items_added_prev
         last_gesture_info = {
             "gesture": gesture,
             "pos_active": pos_active,
             "triggered": triggered,
-            "items_added": items_added_this_frame,
+            "items_added": items_added_new,
         }
         last_inference_time = inference_time
         
@@ -547,10 +560,12 @@ def generate_frames():
 @app.get("/api/status")
 async def get_status():
     """Get current POS status including gesture and detection info."""
+    items_added_value = last_gesture_info.get("items_added", [])
+    last_gesture_info["items_added"] = []
     return {
         "pos_active": pos_active,
         "gesture": last_gesture_info.get("gesture"),
-        "items_added": last_gesture_info.get("items_added", []),
+        "items_added": items_added_value,
         "products": last_product_detections,
         "inference_time_ms": round(last_inference_time * 1000, 2),
         "cart": get_cart_summary(),
