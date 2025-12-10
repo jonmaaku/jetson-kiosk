@@ -1,7 +1,7 @@
-# Quick Start Script for Jetson POS System (Windows)
+# Quick Start Script for Gesture-Controlled Kiosk POS (Windows)
 
 Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "  Jetson POS System - Quick Start" -ForegroundColor Cyan
+Write-Host "  Gesture-Controlled Kiosk POS" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -25,17 +25,24 @@ Write-Host "Activating virtual environment..." -ForegroundColor Yellow
 .\venv\Scripts\Activate.ps1
 
 # Check if YOLO model exists
-if (-not (Test-Path "yolov8n.pt")) {
-    Write-Host "Downloading YOLO model (first time only)..." -ForegroundColor Yellow
-    python -c "from ultralytics import YOLO; YOLO('yolov8n.pt')"
+if (-not (Test-Path "weights\v4dataset_yolo11n_best.pt")) {
+    Write-Host "✗ Product detection model not found at weights\v4dataset_yolo11n_best.pt" -ForegroundColor Red
+    Write-Host "Please ensure the model file is in the weights\ directory" -ForegroundColor Yellow
+    exit 1
 }
+
+Write-Host "✓ Product model found" -ForegroundColor Green
 
 # Start server
 Write-Host ""
-Write-Host "Starting POS server..." -ForegroundColor Green
+Write-Host "Starting Gesture-Controlled Kiosk POS..." -ForegroundColor Green
 Write-Host ""
 Write-Host "Access the POS system at:"
-Write-Host "  → http://localhost:8000/pos.html" -ForegroundColor Cyan
+Write-Host "  → http://localhost:8000" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "Gesture Control:"
+Write-Host "  • Open Hand → Fist: Start/Stop scanning" -ForegroundColor Yellow
+Write-Host "  • TTS announces total when scanning stops" -ForegroundColor Yellow
 Write-Host ""
 Write-Host "Press Ctrl+C to stop the server"
 Write-Host ""

@@ -1,1 +1,7 @@
 *.onnx
+
+
+venv/
+
+
+venv310/

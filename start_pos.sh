@@ -1,8 +1,8 @@
 #!/bin/bash
-# Quick Start Script for Jetson POS System
+# Quick Start Script for Gesture-Controlled Kiosk POS
 
 echo "========================================"
-echo "  Jetson POS System - Quick Start"
+echo "  Gesture-Controlled Kiosk POS"
 echo "========================================"
 echo ""
 
@@ -32,17 +32,24 @@ echo -e "${YELLOW}Activating virtual environment...${NC}"
 source venv/bin/activate
 
 # Check if YOLO model exists
-if [ ! -f "yolov8n.pt" ]; then
-    echo -e "${YELLOW}Downloading YOLO model (first time only)...${NC}"
-    python3 -c "from ultralytics import YOLO; YOLO('yolov8n.pt')"
+if [ ! -f "weights/v4dataset_yolo11n_best.pt" ]; then
+    echo -e "${RED}✗ Product detection model not found at weights/v4dataset_yolo11n_best.pt${NC}"
+    echo -e "${YELLOW}Please ensure the model file is in the weights/ directory${NC}"
+    exit 1
 fi
+
+echo -e "${GREEN}✓ Product model found${NC}"
 
 # Start server
 echo ""
-echo -e "${GREEN}Starting POS server...${NC}"
+echo -e "${GREEN}Starting Gesture-Controlled Kiosk POS...${NC}"
 echo ""
 echo "Access the POS system at:"
-echo "  → http://localhost:8000/pos.html"
+echo "  → http://localhost:8000"
+echo ""
+echo "Gesture Control:"
+echo "  • Open Hand → Fist: Start/Stop scanning"
+echo "  • TTS announces total when scanning stops"
 echo ""
 echo "Press Ctrl+C to stop the server"
 echo ""
